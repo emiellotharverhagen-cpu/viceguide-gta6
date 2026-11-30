@@ -1,0 +1,41 @@
+const data=[["Verhaal & taken",[
+["Story completion","Voltooi het volledige hoofdverhaal","Alle missies tot de credits"],
+["Optional tasks","Voltooi 100 optionele taken","100"],
+["Gang operations","Voltooi alle gangoperaties en loot de waardevolle items","39/39"],
+["Bank jobs","Voltooi bankovervallen","22/22"],
+["Payday loan jobs","Voltooi payday-loan overvallen","7/7"],
+["Smash 'N' Grabs","Overvallen van pawnshops/jewelers","34 van 35 volgens gids"],
+["Stick ups","Winkelovervallen","50/91"],
+["Narcotics fenced","Verkoop drugs aan een fence","$100.000"],
+["Jewelry fenced","Verkoop sieraden aan een fence","$100.000"],
+["Marked bills fenced","Verkoop gemarkeerde biljetten","$250.000"],
+["Vaults hit","Raak alle grote bankkluizen","8/8"],
+["Vehicles fenced","Verkoop gestolen voertuigen","$200.000"]]],
+["Exploration & discovery",[
+["Kenton Sets","Voltooi treasure sets","5/7"],
+["Collectible Card Sets","Voltooi kaartsets","15/18"],
+["WAiNK Locations","Scan landmarks en curiosities","100 scans (gidsaantallen verschillen)"],
+["Underwater Discoveries","Vind alle underwater discoveries","33/33"],
+["Magazines, Books & Comics","Lees items inclusief book swaps","30/34"],
+["Meditation Spots","Mediteer op spots met beide personages waar relevant","15/18"],
+["Cocaine Flamingos","Vernietig flamingos","100/125"],
+["Unique Playlists","Scan unieke playlist posters","2/2"],
+["Discovered Styles","Scan styles en ontdek horloges","70/79"],
+["Unique Races","Win verschillende races","30/40"],
+["Race Challenges","Behaal goud in race challenges","10/13"],
+["Shooting Ranges","Behaal alle range gold medals","42/42"],
+["Video Games","Start/voltooi de opgenomen game-items","4/4"],
+["Pool","Versla verschillende pooltegenstanders","5/7"],
+["Mini Golf","Speel verschillende minigolfbanen","2/3"],
+["Basketball Hoops","Scoor op hoops","90/100"],
+["Drone Time Trials","Voltooi Top Fun trials","42/42"],
+["Stunts","Voltooi stuntmix","300/397"],
+["Challenges","Voltooi challenges","70/80"],
+["Bret's Target Decks","Voltooi hunting target decks","15/15"],
+["Base Model Vehicles","Scan voertuigen via WAiNK","200 (basis modellen)"],
+["Standard Issue Weapons","Houd alle standaardwapens vast","50/66"],
+["Animals","Bestudeer dieren met binoculars","100/255"]]]];
+const key="viceguide-100percent-v1",saved=JSON.parse(localStorage.getItem(key)||"{}"),root=document.getElementById("list");
+function draw(){root.innerHTML=data.map((g,i)=>'<section class="group"><h2>'+g[0]+'</h2><div class="list">'+g[1].map((x,j)=>{let id=i+"-"+j,done=!!saved[id];return '<label class="req '+(done?'done':'')+'"><input type="checkbox" data-id="'+id+'" '+(done?'checked':'')+'><div><b>'+x[0]+'</b><br>'+x[1]+'<br><small>Doel: '+x[2]+'</small></div></label>'}).join("")+'</div></section>').join("");root.querySelectorAll("input").forEach(c=>c.addEventListener("change",()=>{if(c.checked)saved[c.dataset.id]=true;else delete saved[c.dataset.id];localStorage.setItem(key,JSON.stringify(saved));draw()}));stats()}
+function stats(){let total=data.reduce((n,g)=>n+g[1].length,0),n=Object.keys(saved).length,p=Math.round(n/total*100);document.getElementById("stats").textContent=n+"/"+total+" afgevinkt ("+p+"%)";document.getElementById("bar").style.width=p+"%"}
+document.getElementById("export").onclick=()=>{let a=document.createElement("a"),b=new Blob([JSON.stringify({saved,exported:new Date().toISOString()},null,2)],{type:"application/json"});a.href=URL.createObjectURL(b);a.download="viceguide-100-procent.json";a.click();URL.revokeObjectURL(a.href)};document.getElementById("reset").onclick=()=>{if(confirm("Alle checklistvinkjes wissen?")){Object.keys(saved).forEach(k=>delete saved[k]);localStorage.removeItem(key);draw()}};draw();
